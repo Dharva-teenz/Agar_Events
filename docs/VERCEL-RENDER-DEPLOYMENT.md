@@ -4,7 +4,7 @@
 
 Connect this repository to Vercel. With the repository root as **Root Directory**, use build command `npm run build` and output directory `client/dist`. Alternatively, with **Root Directory** set to `client`, use build command `npm run build` and output directory `dist`.
 
-Set `VITE_DEMO_MODE=false` and `VITE_API_URL=/api` for production. The matching `vercel.json` proxies `/api/*` and legacy `/uploads/*` to `https://agar-events-api.onrender.com`; verify that this is the actual Render service URL before deployment. The SPA fallback serves direct frontend routes such as `/admin` and `/gallery`. Vercel hosts the compiled React files; it does not run Express.
+Set `VITE_DEMO_MODE=false` and `VITE_API_URL=/api` for production. The matching `vercel.json` proxies `/api/*` and legacy `/uploads/*` to `https://agar-events-backend.onrender.com`. The SPA fallback serves direct frontend routes such as `/admin` and `/gallery`. Vercel hosts the compiled React files; it does not run Express.
 
 Attach `agareventstrichy.in` to this Vercel project and choose a canonical hostname. If `www.agareventstrichy.in` or `agar-events.vercel.app` stays accessible, include those exact HTTPS origins in Render's `CLIENT_ORIGIN`. Verify DNS and HTTPS in Vercel before testing writes. Keep `/api` as the browser API root so the existing cookie and CSRF flow uses the website origin.
 
