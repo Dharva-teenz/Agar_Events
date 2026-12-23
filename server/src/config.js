@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 dotenv.config({path:fileURLToPath(new URL('../.env',import.meta.url))});
 export const serverRoot=fileURLToPath(new URL('../',import.meta.url));
-export const clientDist=fileURLToPath(new URL('../../client/dist/',import.meta.url));
 export const uploadDir=path.join(serverRoot,'uploads');
 export const config={
   port:Number(process.env.PORT)||5000,

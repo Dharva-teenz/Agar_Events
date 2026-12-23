@@ -108,14 +108,14 @@ Image uploads are limited to 8 MB, checked by an actual image decoder, resized w
 
 Removing a photograph from an album or deleting an album does not automatically erase the underlying uploaded file, because images can be reused. Permanently remove unreferenced files from the upload volume when handling media-removal requests. Customer enquiry records can be deleted from Admin.
 
-## 6. Build and run as one Node application
+## 6. Build the frontend and run the API
 
 ```sh
 npm run build
 npm start
 ```
 
-Express serves `client/dist` and `/api` from port 5000. In a local built-app test, update `CLIENT_ORIGIN` in `server/.env` to include `http://127.0.0.1:5000` and restart the API so forms and sign-in are accepted.
+Vite builds the frontend into `client/dist`. Express serves `/api` and `/uploads` from port 5000; it does not serve the React build. For local development, use `npm run dev` as described above.
 
 For a local all-in-Docker test:
 
@@ -125,9 +125,9 @@ docker compose --profile full up --build -d
 docker compose --profile full exec app npm run seed
 ```
 
-Open `http://127.0.0.1:5000`. This compose file is intentionally local-only, with ports bound to the loopback interface. It is not a public production deployment configuration.
+Run `npm run dev --workspace client` for the local frontend at `http://127.0.0.1:5173`; the Docker app is the API at `http://127.0.0.1:5000`. This compose file is intentionally local-only, with ports bound to the loopback interface. It is not a public production deployment configuration.
 
-Before public deployment, use HTTPS, set `NODE_ENV=production`, set `CLIENT_ORIGIN` to the exact HTTPS website origin, provide a strong secret, secure MongoDB, configure proxy trust correctly, persist and back up uploads and database data, and review the privacy notice with the owner. Same-origin frontend/API hosting is the default architecture; cross-site hosting needs a deliberate cookie/CORS design.
+For Vercel frontend and Render API deployment, follow `docs/VERCEL-RENDER-DEPLOYMENT.md`. Use HTTPS, set `CLIENT_ORIGIN` to the exact website origin, secure MongoDB, and preserve legacy uploads and database data.
 
 The built `preview/` folder and `START-HERE.html` are read-only snapshots, not your production build. Source edits should be developed through Vite and compiled with `npm run build`.
 

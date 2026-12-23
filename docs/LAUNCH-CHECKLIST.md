@@ -24,7 +24,7 @@ Confirm business identity, WhatsApp destination, email, Instagram and service sc
 
 ## Deployment
 
-Use same-origin frontend/API hosting with HTTPS. Set production environment variables, exact allowed origin and proxy trust. Never expose MongoDB publicly without authentication/network controls. Preserve `server/uploads` on persistent storage. Back up both MongoDB and uploads. Test a restart and restore. Run the dependency audit and build after installation; commit the generated lockfile after reviewing resolved versions.
+Use Vercel for the React frontend and Render for the Docker API, following `docs/VERCEL-RENDER-DEPLOYMENT.md`. Set production environment variables, exact allowed origin and proxy trust. Never expose MongoDB publicly without authentication/network controls. Preserve legacy `server/uploads` files on persistent storage. Back up both MongoDB and uploads. Test a restart and restore. Run the dependency audit and build after installation; review any lockfile changes before committing them.
 
 The included rate limit storage is per Node process. A multi-instance deployment needs shared rate-limit storage and coordinated session operations. For a busier public site, add anti-spam controls, monitoring and error reporting with redaction. Add MFA or a managed identity provider if required by the owner.
 

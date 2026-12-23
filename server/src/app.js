@@ -3,10 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import mongoose from 'mongoose';
-import { config,clientDist,uploadDir } from './config.js';
+import { config,uploadDir } from './config.js';
 import { checkOrigin } from './middleware/auth.js';
 import { authRouter } from './routes/auth.js';
 import { publicRouter } from './routes/public.js';
@@ -27,14 +25,6 @@ app.get('/api/health',(req,res)=>res.status(mongoose.connection.readyState===1?2
 app.use('/api/auth',authRouter);app.use('/api/admin',adminRouter);app.use('/api',publicRouter);
 app.use('/api',(req,res)=>res.status(404).json({error:'API route not found.'}));
 app.use('/uploads',express.static(uploadDir,{dotfiles:'deny',maxAge:'7d',index:false}));
-// Express serves the compiled SPA in production; Vite handles it in development.
-if(existsSync(path.join(clientDist,'index.html'))){
-  app.use(express.static(clientDist,{index:false,maxAge:'1h'}));
-  app.get('/{*path}',(req,res,next)=>{
-    if(path.extname(req.path))return next();
-    res.set('Cache-Control','no-cache').sendFile(path.join(clientDist,'index.html'));
-  });
-}
 app.use((req,res)=>res.status(404).json({error:'Not found.'}));
 app.use((error,req,res,next)=>{
   if(res.headersSent)return next(error);
