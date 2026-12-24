@@ -12,14 +12,17 @@ export function applySeo(seo){
  meta('robots',seo.robots);
  meta('og:site_name','Agar Events','property');
  meta('og:type','website','property');
+ meta('og:locale',seo.locale,'property');
  meta('og:title',seo.title,'property');
  meta('og:description',seo.description,'property');
  meta('og:url',seo.canonical,'property');
  meta('og:image',seo.image,'property');
+ meta('og:image:alt',seo.imageAlt,'property');
  meta('twitter:card','summary_large_image');
  meta('twitter:title',seo.title);
  meta('twitter:description',seo.description);
  meta('twitter:image',seo.image);
+ meta('twitter:image:alt',seo.imageAlt);
  let canonical=document.head.querySelector('link[rel="canonical"]');
  if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical);}
  canonical.href=seo.canonical;

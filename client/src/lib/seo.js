@@ -22,27 +22,33 @@ export function imageUrl(value){
 const business={ '@type':'Organization','@id':canonical('/#organization'),name:SITE_NAME,url:canonical('/'),logo:imageUrl('/images/agar-events-header-logo.png'),description:'Event planning and decoration in Trichy, Tamil Nadu, India.'};
 const page=(type,url,title,description)=>({'@type':type,'@id':url+'#webpage',url,name:title,description,isPartOf:{'@id':canonical('/#website')},about:{'@id':business['@id']}});
 const crumbs=items=>({'@type':'BreadcrumbList',itemListElement:items.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:canonical(path)}))});
-function result(path,entry,{image,robots='index, follow',extra=[]}={}){
+function result(path,entry,{image,imageAlt='Agar Events logo',robots='index, follow',extra=[]}={}){
  const url=canonical(path);
  const title=entry.title,description=excerpt(entry.description,170);
- return {title,description,canonical:url,robots,image:imageUrl(image),jsonLd:{'@context':'https://schema.org','@graph':[business,{'@type':'WebSite','@id':canonical('/#website'),url:canonical('/'),name:SITE_NAME},page(entry.type||'WebPage',url,title,description),...extra]}};
+ return {title,description,canonical:url,robots,image:imageUrl(image),imageAlt,locale:'en_IN',jsonLd:{'@context':'https://schema.org','@graph':[business,{'@type':'WebSite','@id':canonical('/#website'),url:canonical('/'),name:SITE_NAME},page(entry.type||'WebPage',url,title,description),...extra]}};
 }
 export function resolveSeo(pathname,data,{event,confirmedMissing=false}={}){
  const path=pathname.replace(/\/$/,'')||'/';
  if(path==='/admin'||path.startsWith('/admin/'))return {...result('/admin',{title:'Admin | Agar Events',description:'Private Agar Events administration.'},{robots:'noindex, nofollow'}),jsonLd:null};
  if(STATIC[path]){
   const extra=[];
-  if(path==='/services'&&data?.services)extra.push({'@type':'ItemList',itemListElement:data.services.map((s,i)=>({'@type':'ListItem',position:i+1,name:s.title,url:canonical('/services/'+s.slug)}))});
+  if(path==='/services'&&data?.services){
+   const items=data.services.filter(s=>s.active!==false);
+   extra.push({'@type':'ItemList',itemListElement:items.map((s,i)=>({'@type':'ListItem',position:i+1,name:s.title,url:canonical('/services/'+s.slug)}))});
+  }
   if(path==='/gallery'&&data?.events)extra.push({'@type':'ItemList',itemListElement:data.events.filter(e=>!e.isDemo).map((e,i)=>({'@type':'ListItem',position:i+1,name:e.title,url:canonical('/events/'+e._id)}))});
   if(path!=='/')extra.push(crumbs([['Home','/'],[path==='/reviews'?'Reviews':path.slice(1).replace(/^./,c=>c.toUpperCase()),path]]));
-  return result(path,STATIC[path],{image:data?.settings?.heroImage,extra});
+  const seo=result(path,STATIC[path],{image:data?.settings?.heroImage,imageAlt:data?.settings?.heroImage?'Agar Events event decoration image':'Agar Events logo',extra});
+  if(path==='/services'&&data?.services)seo.jsonLd['@graph'][0]={...business,hasOfferCatalog:{'@type':'OfferCatalog',name:'Agar Events services',itemListElement:data.services.filter(s=>s.active!==false).map(s=>({'@type':'Service','@id':canonical('/services/'+s.slug)+'#service',name:s.title,url:canonical('/services/'+s.slug)}))}};
+  return seo;
  }
  if(/^\/services\/[^/]+$/.test(path)){
   const slug=decodeURIComponent(path.slice('/services/'.length));
   const s=data?.services?.find(item=>item.active!==false&&item.slug===slug);
   if(s){
-   const description=excerpt(s.description||s.subtitle||`Explore ${s.title} with Agar Events in Trichy.`);
-   return result(path,{title:`${clean(s.title)} in Trichy | Agar Events`,description,type:'WebPage'},{image:s.coverImage,extra:[{'@type':'Service','@id':canonical(path)+'#service',name:s.title,description:s.description||s.subtitle||description,serviceType:s.title,url:canonical(path),provider:{'@id':business['@id']},areaServed:{'@type':'Place',name:'Trichy, Tamil Nadu'},...(s.coverImage?{image:imageUrl(s.coverImage)}:{})},crumbs([['Home','/'],['Services','/services'],[s.title,path]])]});
+   const description=excerpt(`${s.title} in Trichy. ${s.description||s.subtitle||'Explore this service and discuss your event requirements with Agar Events.'}`);
+   const title=`${clean(s.title)}${/\b(?:Trichy|Tiruchirappalli)\b/i.test(s.title)?'':' in Trichy'} | Agar Events`;
+   return result(path,{title,description,type:'WebPage'},{image:s.coverImage,imageAlt:`Image for ${s.title}`,extra:[{'@type':'Service','@id':canonical(path)+'#service',name:s.title,description:s.description||s.subtitle||description,serviceType:s.title,url:canonical(path),provider:{'@id':business['@id']},areaServed:{'@type':'Place',name:'Trichy, Tamil Nadu'},...(s.coverImage?{image:imageUrl(s.coverImage)}:{})},...(s.coverImage?[{'@type':'ImageObject','@id':canonical(path)+'#image',contentUrl:imageUrl(s.coverImage),name:`Image for ${s.title}`}]:[]),crumbs([['Home','/'],['Services','/services'],[s.title,path]])]});
   }
   if(data)return result(path,{title:'Service Not Found | Agar Events',description:'This service is not currently available.',type:'WebPage'},{robots:'noindex, follow'});
   return result(path,{title:'Event Services | Agar Events',description:STATIC['/services'].description,type:'WebPage'});
@@ -50,8 +56,8 @@ export function resolveSeo(pathname,data,{event,confirmedMissing=false}={}){
  if(/^\/events\/[^/]+$/.test(path)){
   const e=event||data?.events?.find(item=>String(item._id)===path.slice('/events/'.length));
   if(e){
-   const description=excerpt(e.description||`${e.title} — ${e.isDemo?'reference design inspiration':'published album'} from Agar Events in Trichy.`);
-   return result(path,{title:`${clean(e.title)} | Agar Events Trichy`,description,type:'WebPage'},{image:e.coverImage,robots:e.isDemo?'noindex, follow':'index, follow',extra:[{'@type':'CreativeWork','@id':canonical(path)+'#work',name:e.title,description,representativeOfPage:true,...(e.coverImage?{image:imageUrl(e.coverImage)}:{})},crumbs([['Home','/'],['Gallery','/gallery'],[e.title,path]])]});
+   const description=excerpt(`${e.title} — ${e.isDemo?'reference design inspiration':'published album'} from Agar Events in Trichy. ${e.description||''}`);
+   return result(path,{title:`${clean(e.title)} | Agar Events Trichy`,description,type:'WebPage'},{image:e.coverImage,imageAlt:e.isDemo?`Reference concept image for ${e.title}`:`Cover image for ${e.title}`,robots:e.isDemo?'noindex, follow':'index, follow',extra:[{'@type':'CreativeWork','@id':canonical(path)+'#work',name:e.title,description,representativeOfPage:true,...(e.coverImage?{image:imageUrl(e.coverImage)}:{})},...(e.coverImage?[{'@type':'ImageObject','@id':canonical(path)+'#image',contentUrl:imageUrl(e.coverImage),name:e.title}]:[]),crumbs([['Home','/'],['Gallery','/gallery'],[e.title,path]])]});
   }
   return result(path,{title:confirmedMissing?'Album Not Found | Agar Events':'Event Gallery | Agar Events',description:STATIC['/gallery'].description,type:'WebPage'},{robots:confirmedMissing?'noindex, follow':'index, follow'});
  }

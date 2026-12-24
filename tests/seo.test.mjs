@@ -15,6 +15,7 @@ test('static public metadata is unique and query-free',()=>{
  assert.equal(new Set(pages.map(p=>p.description)).size,paths.length);
  assert.equal(resolveSeo('/contact',data).canonical,'https://www.agareventstrichy.in/contact');
  assert.equal(pages.every(p=>p.jsonLd['@graph'].length>=3),true);
+ assert.equal(pages.every(p=>p.locale==='en_IN'&&p.imageAlt.length>0),true);
 });
 test('service metadata uses live record and covers added services',()=>{
  const seo=resolveSeo('/services/wedding-decoration',data);
@@ -22,6 +23,11 @@ test('service metadata uses live record and covers added services',()=>{
  assert.match(seo.description,/Ceremony decoration/);
  assert.equal(seo.canonical,'https://www.agareventstrichy.in/services/wedding-decoration');
  assert.equal(seo.jsonLd['@graph'].some(x=>x['@type']==='Service'),true);
+ assert.equal(seo.jsonLd['@graph'].some(x=>x['@type']==='BreadcrumbList'),true);
+ assert.match(seo.description,/Wedding Decoration in Trichy/);
+ const catalog=resolveSeo('/services',data).jsonLd['@graph'][0].hasOfferCatalog;
+ assert.equal(catalog['@type'],'OfferCatalog');
+ assert.equal(catalog.itemListElement.length,1);
  const added={...service,slug:'new-service',title:'New Service'};
  assert.match(resolveSeo('/services/new-service',{...data,services:[added]}).title,/New Service/);
  assert.match(resolveSeo('/services/wedding-decoration',{...data,services:[{...service,active:false}]}).robots,/noindex/);
@@ -57,6 +63,17 @@ test('robots and both Vercel configurations preserve API and asset routes',()=>{
   assert.equal(config.rewrites.at(-1).destination,'/index.html');
   assert.ok(config.headers.some(h=>h.source==='/admin'));
  }
+});
+test('raw HTML has one site-wide schema script and no child-route canonical',()=>{
+ const html=readFileSync(new URL('../client/index.html',import.meta.url),'utf8');
+ assert.match(html,/<html lang="en-IN">/);
+ assert.equal((html.match(/data-agar-seo/g)||[]).length,1);
+ const script=html.match(/<script type="application\/ld\+json" data-agar-seo>(.*?)<\/script>/s)?.[1];
+ assert.ok(script);
+ const graph=JSON.parse(script)['@graph'];
+ assert.deepEqual(graph.map(x=>x['@type']),['Organization','WebSite']);
+ assert.doesNotMatch(html,/rel="canonical"/);
+ assert.match(html,/og:image:alt/);
 });
 test('discovery endpoints return temporary failure rather than fabricated content when MongoDB is unavailable',async()=>{
  const {app}=await import('../server/src/app.js');
