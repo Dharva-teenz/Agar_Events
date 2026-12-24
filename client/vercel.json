@@ -1,7 +1,13 @@
 {
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "https://agar-events-backend.onrender.com/seo/sitemap.xml" },
+    { "source": "/llms.txt", "destination": "https://agar-events-backend.onrender.com/seo/llms.txt" },
     { "source": "/api/:path*", "destination": "https://agar-events-backend.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://agar-events-backend.onrender.com/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/admin/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ]
 }

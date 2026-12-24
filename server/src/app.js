@@ -9,6 +9,7 @@ import { checkOrigin } from './middleware/auth.js';
 import { authRouter } from './routes/auth.js';
 import { publicRouter } from './routes/public.js';
 import { adminRouter } from './routes/admin.js';
+import { discoveryRouter } from './routes/discovery.js';
 export const app=express();app.disable('x-powered-by');
 if(config.trustProxy)app.set('trust proxy',config.trustProxy);
 app.use(helmet({contentSecurityPolicy:{directives:{
@@ -25,6 +26,7 @@ app.get('/api/health',(req,res)=>res.status(mongoose.connection.readyState===1?2
 app.use('/api/auth',authRouter);app.use('/api/admin',adminRouter);app.use('/api',publicRouter);
 app.use('/api',(req,res)=>res.status(404).json({error:'API route not found.'}));
 app.use('/uploads',express.static(uploadDir,{dotfiles:'deny',maxAge:'7d',index:false}));
+app.use('/seo',discoveryRouter);
 app.use((req,res)=>res.status(404).json({error:'Not found.'}));
 app.use((error,req,res,next)=>{
   if(res.headersSent)return next(error);
